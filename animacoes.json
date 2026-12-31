@@ -76,7 +76,7 @@
       "webm": "animacoes/natal-gorro.webm",
       "miniatura": "animacoes/natal-gorro.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -87,7 +87,7 @@
       "webm": "animacoes/natal-neve.webm",
       "miniatura": "animacoes/natal-neve.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -98,7 +98,7 @@
       "webm": "animacoes/natal-azevinho.webm",
       "miniatura": "animacoes/natal-azevinho.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -109,7 +109,7 @@
       "webm": "animacoes/natal-luzes.webm",
       "miniatura": "animacoes/natal-luzes.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -120,7 +120,7 @@
       "webm": "animacoes/natal-estrela.webm",
       "miniatura": "animacoes/natal-estrela.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -131,7 +131,7 @@
       "webm": "animacoes/natal-bolas.webm",
       "miniatura": "animacoes/natal-bolas.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -142,7 +142,7 @@
       "webm": "animacoes/natal-rena.webm",
       "miniatura": "animacoes/natal-rena.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -153,7 +153,7 @@
       "webm": "animacoes/natal-presentes.webm",
       "miniatura": "animacoes/natal-presentes.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
@@ -164,11 +164,77 @@
       "webm": "animacoes/natal-arvore.webm",
       "miniatura": "animacoes/natal-arvore.png",
       "duracao": 5,
-      "ativo": true,
+      "ativo": false,
       "natural": 5,
       "tema": "natal",
       "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-chapeu",
+      "nome": "Chapéu de festa",
+      "webm": "animacoes/anonovo-chapeu.webm",
+      "miniatura": "animacoes/anonovo-chapeu.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-fogos",
+      "nome": "Fogos de artifício",
+      "webm": "animacoes/anonovo-fogos.webm",
+      "miniatura": "animacoes/anonovo-fogos.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-brinde",
+      "nome": "Brinde",
+      "webm": "animacoes/anonovo-brinde.webm",
+      "miniatura": "animacoes/anonovo-brinde.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-2027",
+      "nome": "Ano 2027",
+      "webm": "animacoes/anonovo-2027.webm",
+      "miniatura": "animacoes/anonovo-2027.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-confetes",
+      "nome": "Confetes e serpentinas",
+      "webm": "animacoes/anonovo-confetes.webm",
+      "miniatura": "animacoes/anonovo-confetes.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
+    },
+    {
+      "id": "anonovo-relogio",
+      "nome": "Meia-noite",
+      "webm": "animacoes/anonovo-relogio.webm",
+      "miniatura": "animacoes/anonovo-relogio.png",
+      "duracao": 5,
+      "ativo": true,
+      "natural": 5,
+      "tema": "anonovo",
+      "tamanhoDaLogo": true
     }
   ],
-  "versao": "1795305418282"
+  "versao": "1798743720746"
 }

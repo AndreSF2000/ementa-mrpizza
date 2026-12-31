@@ -298,6 +298,97 @@
                 <ellipse cx="70" cy="62" rx="16" ry="11" fill="#ffffff" opacity=".35" transform="rotate(-26 70 62)"/>
             </svg>`;
         },
+
+        /* ---------- Ano Novo ---------- */
+        tacas() {
+            const u = uid('tc');
+            const flute = (rot) => `<g transform="rotate(${rot} 100 190)">
+                    <path d="M84 30h32l-5 66c-1 9-6 14-11 14s-10-5-11-14z" fill="#eef4fa" stroke="#9fb3c8" stroke-width="3"/>
+                    <path d="M86.5 52h27l-3.5 44c-1 8-5 12-10 12s-9-4-10-12z" fill="url(#${u}a)"/>
+                    <circle cx="96" cy="70" r="2.6" fill="#fff6cf"/><circle cx="104" cy="84" r="2.2" fill="#fff6cf"/>
+                    <circle cx="99" cy="96" r="2" fill="#fff6cf"/>
+                    <rect x="97.5" y="108" width="5" height="68" fill="#dfe8f1"/>
+                    <ellipse cx="100" cy="180" rx="22" ry="6" fill="#dfe8f1" stroke="#9fb3c8" stroke-width="2"/>
+                    <path d="M89 36l3 50" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+                </g>`;
+            return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#ffe58a"/>
+                        <stop offset="1" stop-color="#f0a91e"/>
+                    </linearGradient>
+                </defs>
+                ${flute(-16)}${flute(16)}
+                <path d="M100 6l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#ffe27a"/>
+                <circle cx="70" cy="16" r="4" fill="#ffd15c"/><circle cx="132" cy="14" r="3" fill="#ffd15c"/>
+            </svg>`;
+        },
+
+        relogio() {
+            const u = uid('rl');
+            return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="${u}a" cx="40%" cy="35%" r="70%">
+                        <stop offset="0" stop-color="#fff3b0"/>
+                        <stop offset=".6" stop-color="#ffc83a"/>
+                        <stop offset="1" stop-color="#c98a0c"/>
+                    </radialGradient>
+                </defs>
+                <circle cx="58" cy="40" r="20" fill="url(#${u}a)"/>
+                <circle cx="142" cy="40" r="20" fill="url(#${u}a)"/>
+                <path d="M60 176l12-20M140 176l-12-20" stroke="#c98a0c" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="100" cy="108" r="72" fill="url(#${u}a)"/>
+                <circle cx="100" cy="108" r="58" fill="#fffaf0"/>
+                <g stroke="#3a2a10" stroke-linecap="round">
+                    <path d="M100 56v12M100 148v12M48 108h12M140 108h12" stroke-width="6"/>
+                    <path d="M100 108V62" stroke-width="7"/>
+                    <path d="M100 108l-4-30" stroke-width="9"/>
+                </g>
+                <circle cx="100" cy="108" r="7" fill="#e3263b"/>
+                <ellipse cx="74" cy="76" rx="14" ry="8" fill="#ffffff" opacity=".6" transform="rotate(-35 74 76)"/>
+            </svg>`;
+        },
+
+        ano() {
+            const u = uid('an');
+            // de outubro em diante já é o ano que vem: serve todos os anos sem mexer
+            const hoje = new Date();
+            const texto = hoje.getFullYear() + (hoje.getMonth() >= 9 ? 1 : 0);
+            return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#fff1a8"/>
+                        <stop offset=".5" stop-color="#ffc83a"/>
+                        <stop offset="1" stop-color="#d48b0a"/>
+                    </linearGradient>
+                </defs>
+                <text x="100" y="124" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif"
+                      font-weight="900" font-size="66" fill="url(#${u}a)" stroke="#6b3f05" stroke-width="3"
+                      paint-order="stroke">${texto}</text>
+                <path d="M30 52l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffe27a"/>
+                <path d="M172 136l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe27a"/>
+                <rect x="58" y="150" width="8" height="5" rx="1" fill="#ff5aa5" transform="rotate(25 62 152)"/>
+                <rect x="132" y="56" width="8" height="5" rx="1" fill="#5aa0ff" transform="rotate(-20 136 58)"/>
+                <rect x="150" y="160" width="7" height="4" rx="1" fill="#b46cff" transform="rotate(40 153 162)"/>
+            </svg>`;
+        },
+
+        chapeuFesta() {
+            const u = uid('cf');
+            return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <clipPath id="${u}c"><path d="M100 26L156 176H44z"/></clipPath>
+                </defs>
+                <path d="M100 26L156 176H44z" fill="#9b4fe0"/>
+                <g clip-path="url(#${u}c)" fill="#ffc83a">
+                    <path d="M20 96l160-40v20L20 116z"/><path d="M20 146l160-40v20L20 166z"/>
+                </g>
+                <g fill="#ffffff"><circle cx="92" cy="80" r="4"/><circle cx="116" cy="118" r="4"/><circle cx="80" cy="140" r="4"/></g>
+                <rect x="38" y="168" width="124" height="14" rx="7" fill="#ffffff"/>
+                <circle cx="100" cy="24" r="16" fill="#ffe27a"/>
+                <circle cx="95" cy="19" r="5" fill="#ffffff" opacity=".7"/>
+            </svg>`;
+        },
     };
 
     function svgFigura(nome, cor) {
@@ -1244,12 +1335,14 @@
         anonovo: {
             nome: 'Ano Novo',
             icone: '🎆',
-            descricao: 'Fogos de artifício e confetes',
+            descricao: 'Fogos, confetes, taças e relógio',
             camadas: [
                 { nome: 'Fogos de artifício', tipo: 'efeito', efeito: 'fogos', ecras: ['video', 'preco'] },
                 { nome: 'Confetes', tipo: 'efeito', efeito: 'confetes', ecras: ['video', 'preco'], sincronizar: true },
-                { nome: 'Estrela', tipo: 'figura', figura: 'estrela', x: 0.6, y: 1.5, largura: 4.5, anim: 'pulsar', ecras: ['video', 'preco'] },
-                { nome: 'Estrela', tipo: 'figura', figura: 'estrela', x: 93.5, y: 1.5, largura: 4, anim: 'pulsar', ecras: ['video', 'preco'] }
+                { nome: 'Ano', tipo: 'figura', figura: 'ano', x: 0.4, y: 0.5, largura: 8, anim: 'pulsar', ecras: ['video', 'preco'] },
+                { nome: 'Relógio', tipo: 'figura', figura: 'relogio', x: 93.5, y: 1.2, largura: 5.5, anim: 'balancar', ecras: ['video', 'preco'] },
+                { nome: 'Taças', tipo: 'figura', figura: 'tacas', x: 0.4, y: 86, largura: 7, anim: 'balancar', ecras: ['video', 'preco'] },
+                { nome: 'Chapéu de festa', tipo: 'figura', figura: 'chapeuFesta', x: 93.5, y: 88, largura: 5, rotacao: 10, anim: 'flutuar', ecras: ['video', 'preco'] }
             ]
         },
 

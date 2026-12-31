@@ -6,9 +6,18 @@
   },
   "decoracoes": [
     {
-      "nome": "Neve",
+      "nome": "Fogos de artifício",
       "tipo": "efeito",
-      "efeito": "neve",
+      "efeito": "fogos",
+      "ecras": [
+        "video",
+        "preco"
+      ]
+    },
+    {
+      "nome": "Confetes",
+      "tipo": "efeito",
+      "efeito": "confetes",
       "ecras": [
         "video",
         "preco"
@@ -16,25 +25,12 @@
       "sincronizar": true
     },
     {
-      "nome": "Luzes de Natal",
+      "nome": "Relógio",
       "tipo": "figura",
-      "figura": "luzes",
-      "x": 16,
-      "y": -2.4,
-      "largura": 80.1,
-      "opacidade": 0.95,
-      "ecras": [
-        "video",
-        "preco"
-      ]
-    },
-    {
-      "nome": "Árvore",
-      "tipo": "figura",
-      "figura": "arvore",
-      "x": -14.2,
-      "y": 57.9,
-      "largura": 6.5,
+      "figura": "relogio",
+      "x": 95.3,
+      "y": 0,
+      "largura": 5.5,
       "anim": "balancar",
       "ecras": [
         "video",
@@ -42,32 +38,33 @@
       ]
     },
     {
-      "nome": "Presente",
+      "nome": "Taças",
       "tipo": "figura",
-      "figura": "presente",
-      "x": 1.1,
-      "y": 88,
-      "largura": 6,
-      "rotacao": 4,
-      "anim": "flutuar",
+      "figura": "tacas",
+      "x": 0.4,
+      "y": 86,
+      "largura": 7,
+      "anim": "balancar",
       "ecras": [
         "video",
         "preco"
       ]
     },
     {
-      "nome": "Estrela",
+      "nome": "Chapéu de festa",
       "tipo": "figura",
-      "figura": "estrela",
-      "x": -13.1,
-      "y": 4,
-      "largura": 4.1,
-      "anim": "pulsar",
+      "figura": "chapeuFesta",
+      "x": 95.6,
+      "y": 90.6,
+      "largura": 5,
+      "rotacao": 10,
+      "anim": "flutuar",
       "ecras": [
         "video",
         "preco"
       ]
     }
   ],
-  "versao": "1795305418282"
+  "contagemAnoNovo": true,
+  "versao": "1798743720746"
 }

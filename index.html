@@ -252,6 +252,71 @@
 
     #aviso-atualizacao p { margin: 0; }
 
+    /* Passagem de ano: contagem dos últimos 10 s e festa à meia-noite */
+    #virada {
+        position: fixed;
+        inset: 0;
+        z-index: 950;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(ellipse at center, rgba(20, 16, 40, .78), rgba(0, 0, 0, .9));
+        color: #ffd15c;
+        text-align: center;
+        font-family: 'Arial Black', Impact, Arial, sans-serif;
+        pointer-events: none;
+        animation: viradaEntra .6s ease-out;
+        transition: opacity 2s ease-in-out;
+    }
+
+    #virada.a-sair { opacity: 0; }
+    #virada.festa { background: radial-gradient(ellipse at center, rgba(22, 14, 44, .82), rgba(0, 0, 0, .92)); }
+    #virada .efeito-canvas { z-index: 0; }
+
+    #virada .titulo {
+        position: relative;
+        z-index: 1;
+        color: #fff;
+        font: 700 clamp(20px, 3.2vw, 64px)/1.1 system-ui, sans-serif;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        opacity: .9;
+    }
+
+    #virada .numero {
+        position: relative;
+        z-index: 1;
+        font-size: clamp(120px, 34vh, 520px);
+        line-height: 1;
+        text-shadow: 0 0 .08em #ff9d00, 0 0 .25em rgba(255, 170, 40, .6), 0 .04em 0 #9a5a00;
+        font-variant-numeric: tabular-nums;
+        animation: viradaTique 1s ease-out both;
+    }
+
+    #virada .numero.final { color: #ff6a3d; text-shadow: 0 0 .08em #ff3d00, 0 0 .25em rgba(255, 80, 40, .65), 0 .04em 0 #8a2200; }
+
+    #virada .feliz {
+        position: relative;
+        z-index: 1;
+        font-size: clamp(60px, 15vh, 240px);
+        line-height: 1.05;
+        text-shadow: 0 0 .08em #ff9d00, 0 0 .3em rgba(255, 170, 40, .6), 0 .05em 0 #9a5a00;
+        animation: viradaFeliz 1.2s cubic-bezier(.2, 1.6, .4, 1) both, viradaBrilha 2.4s ease-in-out 1.2s infinite;
+    }
+
+    #virada .feliz .ano { display: block; font-size: 1.5em; }
+
+    @keyframes viradaEntra { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes viradaTique {
+        0% { transform: scale(1.7); opacity: 0; }
+        22% { transform: scale(1); opacity: 1; }
+        80% { transform: scale(.96); opacity: 1; }
+        100% { transform: scale(.75); opacity: .15; }
+    }
+    @keyframes viradaFeliz { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes viradaBrilha { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
     #aviso-atualizacao #contagem {
         color: #4ade80;
         font-size: 1.7em;
@@ -271,8 +336,8 @@
 </div>
 
 <!-- ?v= obriga a TV a largar a cópia antiga em cache; sobe com VERSAO -->
-<script src="efeitos.js?v=2026-10-29d"></script>
-<script src="animacoes.js?v=2026-10-29d"></script>
+<script src="efeitos.js?v=2026-11-22a"></script>
+<script src="animacoes.js?v=2026-11-22a"></script>
 <script>
 /* ------------------------------------------------------------------
    CONFIGURAÇÃO
@@ -475,10 +540,11 @@ async function carregarConfig() {
         cfg = {
             versao: dados.versao || '',
             chef: Object.assign({}, CHEF_OMISSAO, dados.chef || {}),
-            decoracoes: Array.isArray(dados.decoracoes) ? dados.decoracoes : []
+            decoracoes: Array.isArray(dados.decoracoes) ? dados.decoracoes : [],
+            contagemAnoNovo: dados.contagemAnoNovo === true
         };
     } catch (e) {
-        cfg = { versao: '', chef: CHEF_OMISSAO, decoracoes: [] };
+        cfg = { versao: '', chef: CHEF_OMISSAO, decoracoes: [], contagemAnoNovo: false };
     }
 }
 
@@ -1143,7 +1209,7 @@ function versaoLocal() {
 
 async function versaoNoServidor() {
     const ler = (url) => fetch(url + '?ver=' + Date.now(), { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => { acertarRelogio(r); return r.ok ? r.json() : null; })
         .catch(() => null);
 
     const [a, d] = await Promise.all([ler(ASSETS.animacoes), ler(ASSETS.config)]);
@@ -1191,6 +1257,7 @@ function avisarAtualizacao() {
 
 async function verificarAtualizacao() {
     if (aAtualizar) return;
+    if (pertoDaVirada()) return;   // não recarregar a meio da contagem
     /* com o diagnóstico aberto não se recarrega: é preciso tempo para ler */
     if (caixaDiag && caixaDiag.style.display !== 'none') return;
 
@@ -1224,6 +1291,280 @@ async function recarregarDeManha() {
     if (new Date().getHours() !== 6 || Date.now() - ARRANQUE < 2 * 3600 * 1000) return;
     if (await versaoNoServidor()) recarregarComVersaoNova();
 }
+
+/* ------------------------------------------------------------------
+   PASSAGEM DE ANO
+   ------------------------------------------------------------------
+   Às 23:59:50 de 31 de dezembro aparece por cima de tudo a contagem
+   10…1; à meia-noite, «Feliz 2027!» com fogos e confetes durante um
+   minuto, e some. Só se estiver ligada no editor (contagemAnoNovo no
+   decoracoes.json). ?virada=teste ensaia sempre: a contagem começa 5 s
+   depois de abrir a página.
+
+   O relógio das TVs anda muitas vezes adiantado ou atrasado: acerta-se
+   pela hora do servidor (cabeçalho Date de cada verificação de versão).
+   ------------------------------------------------------------------ */
+const CONTAGEM_MS = 10000;
+const FESTA_MS = 60000;
+const VIRADA_TESTE = new URLSearchParams(location.search).get('virada') === 'teste' ? ARRANQUE + 5000 + CONTAGEM_MS : 0;
+let desvioRelogio = 0;
+let virada = null;   // { alvo, caixa, numero, efeitos, timers }
+
+function acertarRelogio(resposta) {
+    const servidor = Date.parse(resposta.headers.get('Date') || '');
+    if (isNaN(servidor)) return;
+    // o cabeçalho só tem segundos: +0,5 s é o meio do intervalo
+    const diferenca = servidor + 500 - Date.now();
+    desvioRelogio = Math.abs(diferenca) > 3000 ? diferenca : 0;
+}
+
+function horaCerta() {
+    return Date.now() + desvioRelogio;
+}
+
+/* A meia-noite de 1 de janeiro mais próxima: a que vem, ou a que acabou
+   de passar enquanto ainda dura a festa. */
+function alvoDaVirada() {
+    if (VIRADA_TESTE) return VIRADA_TESTE;
+    const agora = horaCerta();
+    const ano = new Date(agora).getFullYear();
+    const desteAno = new Date(ano, 0, 1).getTime();
+    return agora - desteAno < FESTA_MS ? desteAno : new Date(ano + 1, 0, 1).getTime();
+}
+
+function contagemLigada() {
+    return !!VIRADA_TESTE || !!(cfg && cfg.contagemAnoNovo);
+}
+
+function pertoDaVirada() {
+    if (!contagemLigada()) return false;
+    const falta = alvoDaVirada() - horaCerta();
+    return falta < 3 * 60000 && falta > -FESTA_MS;
+}
+
+// no ensaio o alvo é hoje: mostra-se o ano que vem, como na noite a sério
+function anoNovo(alvo) {
+    return VIRADA_TESTE ? new Date().getFullYear() + 1 : new Date(alvo).getFullYear();
+}
+
+function abrirVirada(alvo) {
+    const caixa = document.createElement('div');
+    caixa.id = 'virada';
+    document.body.appendChild(caixa);
+    virada = { alvo, caixa, numero: null, efeitos: [], timers: [], festa: false };
+    prepararPontosDaLogo();
+}
+
+function mostrarNumero(n) {
+    const v = virada;
+    if (v.numero === n) return;
+    v.numero = n;
+    const ano = anoNovo(v.alvo);
+    // elemento novo a cada segundo: a animação recomeça sempre
+    v.caixa.innerHTML = '<div class="titulo">Contagem para ' + ano + '</div>' +
+        '<div class="numero' + (n <= 3 ? ' final' : '') + '">' + n + '</div>';
+}
+
+/* Fogo de artifício que desenha a logo: um foguete sobe, rebenta e as
+   faíscas voam cada uma para um ponto da logo parada (a mesma das TVs);
+   fica a cintilar e desfaz-se a cair. Os pontos tiram-se da imagem uma
+   vez só, numa grelha pequena: ~1300 faíscas, leve para a TV. */
+const LOGO_FOGO = 'animacoes/mrpizza-logo-fim.png';
+const GRELHA_FOGO = 44;          // pontos na largura da logo
+const FOGO_SOBE = 700, FOGO_FORMA = 1100, FOGO_FICA = 2300, FOGO_CAI = 1700;
+let pontosDaLogo = null;
+
+function prepararPontosDaLogo() {
+    if (pontosDaLogo) return;
+    pontosDaLogo = [];
+    const img = new Image();
+    img.onload = () => {
+        const w = GRELHA_FOGO;
+        const h = Math.round(w * img.naturalHeight / img.naturalWidth);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        let d;
+        try { d = ctx.getImageData(0, 0, w, h).data; } catch (e) { return; }
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                if (d[i + 3] < 120) continue;
+                let r = d[i], g = d[i + 1], b = d[i + 2];
+                // contornos pretos não se veem no escuro: viram faíscas douradas
+                if (r + g + b < 180) { r = 255; g = 190; b = 60; }
+                // poucas cores diferentes: desenha-se cor a cor, sem trocar a cada faísca
+                const cor = 'rgb(' + (r & 0xf0) + ',' + (g & 0xf0) + ',' + (b & 0xf0) + ')';
+                pontosDaLogo.push({ u: x / w - 0.5, v: y / h - 0.5, cor });
+            }
+        }
+        pontosDaLogo.altura = h / w;
+        pontosDaLogo.sort((a, b) => (a.cor < b.cor ? -1 : 1));
+    };
+    img.src = comVersao(LOGO_FOGO);
+}
+
+function fogoDaLogo(caixa) {
+    const pontos = pontosDaLogo || [];
+    const tela = document.createElement('canvas');
+    tela.className = 'efeito-canvas';
+    tela.style.zIndex = '1';
+    caixa.appendChild(tela);
+    const W = tela.width = caixa.clientWidth || innerWidth;
+    const H = tela.height = caixa.clientHeight || innerHeight;
+    const ctx = tela.getContext('2d');
+
+    const largura = Math.min(W * 0.42, H * 0.7 / (pontos.altura || 1));
+    const cx = W / 2, cy = H * 0.46;
+    const passo = largura / GRELHA_FOGO;
+    const faiscas = pontos.map((p) => ({
+        tx: cx + p.u * largura,
+        ty: cy + p.v * largura * (pontos.altura || 1),
+        cor: p.cor,
+        atraso: Math.random() * 180,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 0.15,
+        fase: Math.random() * 6.3
+    }));
+
+    const inicio = performance.now();
+    let ligado = true;
+
+    function quadro(agora) {
+        if (!ligado) return;
+        const t = agora - inicio;
+        ctx.clearRect(0, 0, W, H);
+
+        if (t < FOGO_SOBE) {                          // o foguete a subir
+            const p = 1 - Math.pow(1 - t / FOGO_SOBE, 2);
+            const y = H + 10 + (cy - H - 10) * p;
+            ctx.fillStyle = 'rgba(255,240,200,.9)';
+            for (let k = 0; k < 8; k++) {
+                ctx.globalAlpha = 1 - k / 8;
+                ctx.fillRect(cx - 2, y + k * 14, 4, 10);
+            }
+            ctx.globalAlpha = 1;
+        } else {
+            const tb = t - FOGO_SOBE;                 // desde o rebentamento
+            if (tb < 260) {                           // clarão
+                ctx.globalAlpha = 0.5 * (1 - tb / 260);
+                ctx.fillStyle = '#fff3d0';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 30 + tb * 0.9, 0, 6.3);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+            const caiDesde = FOGO_FORMA + FOGO_FICA;
+            const c = Math.max(0, tb - caiDesde);
+            // ao cair desfaz-se tudo por igual: um só alfa, e cada cor pinta-se de uma vez
+            ctx.globalAlpha = Math.max(0, 1 - c / FOGO_CAI);
+            let corAtual = null;
+            for (const f of faiscas) {
+                const u = Math.max(0, Math.min(1, (tb - f.atraso) / FOGO_FORMA));
+                const e = 1 - Math.pow(1 - u, 3);
+                let x = cx + (f.tx - cx) * e;
+                let y = cy + (f.ty - cy) * e;
+                // a voar maiores; formada, cintilam no tamanho
+                let r = passo * (u < 1 ? 0.45 + 0.35 * (1 - u) : 0.36 + 0.12 * Math.sin(f.fase + tb / 90));
+                if (c > 0) {
+                    x += f.vx * c;
+                    y += f.vy * c + 0.00018 * c * c;
+                    r *= 1 - c / FOGO_CAI;
+                }
+                if (r <= 0.3) continue;
+                if (f.cor !== corAtual) {
+                    if (corAtual) ctx.fill();
+                    ctx.fillStyle = corAtual = f.cor;
+                    ctx.beginPath();
+                }
+                ctx.moveTo(x + r, y);
+                ctx.arc(x, y, r, 0, 6.3);
+            }
+            if (corAtual) ctx.fill();
+            ctx.globalAlpha = 1;
+            if (tb > caiDesde + FOGO_CAI) return parar();
+        }
+        requestAnimationFrame(quadro);
+    }
+
+    function parar() {
+        ligado = false;
+        tela.remove();
+    }
+
+    requestAnimationFrame(quadro);
+    return { parar };
+}
+
+const FOGO_LOGO_MS = FOGO_SOBE + FOGO_FORMA + FOGO_FICA;   // até a logo se começar a desfazer
+
+function comecarFesta() {
+    const v = virada;
+    v.festa = true;
+    v.caixa.classList.add('festa');
+    v.caixa.innerHTML = '';   // sai a contagem
+    if (typeof iniciarEfeito === 'function') {
+        ['fogos', 'confetes'].forEach((nome) => {
+            try { v.efeitos.push(iniciarEfeito(nome, v.caixa)); } catch (e) {}
+        });
+    }
+
+    const texto = document.createElement('div');
+    texto.className = 'feliz';
+    texto.innerHTML = 'Feliz<span class="ano">' + anoNovo(v.alvo) + '!</span>';
+
+    // a logo em fogo de artifício; quando se desfaz entra o «Feliz 2027!»
+    const logoEmFogo = (depoisDisso) => {
+        texto.remove();
+        v.efeitos.push(fogoDaLogo(v.caixa));
+        v.timers.push(setTimeout(depoisDisso, FOGO_LOGO_MS));
+    };
+    const mostrarTexto = () => {
+        v.caixa.appendChild(texto);
+        // muitos foguetes ao início, depois o ritmo normal do efeito
+        let rajadas = 0;
+        clearInterval(v.rajadas);
+        v.rajadas = setInterval(() => {
+            v.efeitos.forEach((e) => { if (e.rajada) e.rajada(); });
+            if (++rajadas >= 20) clearInterval(v.rajadas);
+        }, 350);
+    };
+
+    logoEmFogo(mostrarTexto);
+    v.timers.push(setTimeout(() => { clearInterval(v.rajadas); logoEmFogo(mostrarTexto); }, FESTA_MS / 2));
+}
+
+function fecharVirada() {
+    const v = virada;
+    clearInterval(v.rajadas);
+    v.timers.forEach(clearTimeout);
+    v.caixa.classList.add('a-sair');
+    setTimeout(() => {
+        v.efeitos.forEach((e) => e.parar());
+        v.caixa.remove();
+    }, 2100);
+    virada = null;
+}
+
+function vigiarVirada() {
+    if (!contagemLigada()) { if (virada) fecharVirada(); return; }
+    const alvo = alvoDaVirada();
+    const falta = alvo - horaCerta();
+
+    if (virada && (virada.alvo !== alvo || falta <= -FESTA_MS || falta > CONTAGEM_MS)) {
+        fecharVirada();
+        return;
+    }
+    if (falta > CONTAGEM_MS || falta <= -FESTA_MS) return;
+
+    if (!virada) abrirVirada(alvo);
+    if (falta > 0) mostrarNumero(Math.ceil(falta / 1000));
+    else if (!virada.festa) comecarFesta();
+}
+
+setInterval(vigiarVirada, 200);
 </script>
 
 </body>
