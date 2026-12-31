@@ -63,8 +63,21 @@
         "video",
         "preco"
       ]
+    },
+    {
+      "nome": "01 (6)",
+      "tipo": "imagem",
+      "ficheiro": "decoracoes/01-6-.png",
+      "x": 2.4,
+      "y": 6.3,
+      "largura": 19.6,
+      "opacidade": 1,
+      "rotacao": 0,
+      "ecras": [
+        "preco"
+      ]
     }
   ],
   "contagemAnoNovo": true,
-  "versao": "1798743720746"
+  "versao": "1798745373915"
 }
